@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use Maatwebsite\Excel\Facades\Excel;
+
 use App\Models\MasterItem;
+use App\Models\ItemCategory;
 use Illuminate\Http\Request;
+use App\Exports\MasterItemExport;
 
 class MasterItemsController extends Controller
 {
@@ -41,14 +45,18 @@ class MasterItemsController extends Controller
         } else {
             $item = MasterItem::find($id);
         }
+
+        $category = ItemCategory::all();
         $data['item'] = $item;
         $data['method'] = $method;
+        $data['category'] = $category;
         return view('master_items.form.index', $data);
     }
 
     public function singleView($kode)
     {
-        $data['data'] = MasterItem::where('kode', $kode)->first();
+        $data['data'] = MasterItem::with('category')->where('kode', $kode)->first();
+        // dd($data['data']);
         return view('master_items.single.index', $data);
     }
 
@@ -65,7 +73,16 @@ class MasterItemsController extends Controller
             $kode = $data_item->kode;
         }
 
+        if($request->has('image')){
+            $image = $request->file('image');
+            $imagename = time()."-".$image->getClientOriginalName();
+            $image->move(public_path('images'), $imagename);
+            $data_item->image = $imagename;
+
+        }
+
         $data_item->nama = $request->nama;
+        $data_item->category_id = $request->category;
         $data_item->harga_beli = $request->harga_beli;
         $data_item->laba = $request->laba;
         $data_item->kode = $kode;
@@ -111,5 +128,14 @@ class MasterItemsController extends Controller
         $array = ['Obat','Alkes','Matkes','Umum','ATK'];
         $random = rand(0,4);
         return $array[$random];
+    }
+
+    //function to export data with exxcel
+    public function export()
+    {
+        return Excel::download(
+            new MasterItemExport,
+            'master-items-list.xlsx'
+        );
     }
 }

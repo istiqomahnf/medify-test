@@ -33,6 +33,11 @@
                             <td>{{$data->harga_beli + $data->harga_beli * $data->laba / 100 }}</td>
                         </tr>
                         <tr>
+                            <th>Kategori</th>
+                            <td>:</td>
+                            <td>{{$data->category->name}}</td>
+                        </tr>
+                        <tr>
                             <th>Supplier</th>
                             <td>:</td>
                             <td>{{$data->supplier}}</td>

@@ -31,3 +31,19 @@ Route::get('/master-items/delete/{id}', [App\Http\Controllers\MasterItemsControl
 
 
 Route::get('/master-items/update-random-data', [App\Http\Controllers\MasterItemsController::class, 'updateRandomData']);
+
+//print master item to excel
+Route::get('/master-items/export', [
+    App\Http\Controllers\MasterItemsController::class, 'export'
+])->name('master-items.export');
+
+
+// route for category   
+Route::get('/categories', [App\Http\Controllers\CategoryController::class, 'index']);
+Route::get('/categories/search', [App\Http\Controllers\CategoryController::class, 'search']);
+Route::get('/categories/view/{id}', [App\Http\Controllers\CategoryController::class, 'viewDetail']);
+
+Route::get('/categories/form/{method}/{id?}', [App\Http\Controllers\CategoryController::class, 'formView']);
+Route::post('/categories/form/{method}/{id?}', [App\Http\Controllers\CategoryController::class, 'formSubmit']);
+Route::get('/categories/delete/{id}', [App\Http\Controllers\CategoryController::class, 'delete']);
+Route::get('/categories/print/{id}', [App\Http\Controllers\CategoryController::class, 'printCategory']);
